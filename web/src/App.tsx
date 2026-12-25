@@ -25,9 +25,20 @@ import {
   type Column,
   type ProductId,
 } from "@openasy/ui";
-import { AccountSettings, AuthGate, MembersSettings, SignInSettings, TokensSettings, useAccountMenu, useAuth, useInstallBrand } from "@openasy/auth/react";
+import {
+  AccountSettings,
+  AuditLog,
+  AuthGate,
+  BackupsSettings,
+  MembersSettings,
+  SignInSettings,
+  TokensSettings,
+  useAccountMenu,
+  useAuth,
+  useInstallBrand,
+} from "@openasy/auth/react";
 import colophon from "virtual:openasy-colophon";
-import { BookOpenCheck, FileStack, Fish, LogOut, Mail, Plug, RefreshCw, ScrollText, ShieldAlert, Upload, UserRound, Users } from "lucide-react";
+import { BookOpenCheck, DatabaseBackup, FileStack, Fish, LogOut, Mail, Plug, RefreshCw, ScrollText, ShieldAlert, Upload, UserRound, Users } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   api,
@@ -47,7 +58,21 @@ import {
 } from "./api.ts";
 import { useT, type T, viewerLocale, setViewerLocale } from "./i18n.ts";
 
-const PAGES = ["campaigns", "people", "domains", "training", "risk", "connections", "audit", "account", "members", "signin", "tokens"] as const;
+const PAGES = [
+  "campaigns",
+  "people",
+  "domains",
+  "training",
+  "risk",
+  "connections",
+  "audit",
+  "account",
+  "members",
+  "signin",
+  "tokens",
+  "audit-log",
+  "backups",
+] as const;
 type Page = "overview" | (typeof PAGES)[number];
 export const PATHS = ["overview", ...PAGES];
 function parsePage(path: string): Page {
@@ -707,7 +732,7 @@ function AuditPage({ call }: { call: Call }) {
 
 // ---------------------------------------------------------------- Shell
 
-function SettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" }) {
+function SettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" | "audit-log" | "backups" }) {
   const t = useT();
   const { signOut, can } = useAuth();
   if (page !== "account" && !can("admin")) return <EmptyState title={t("settingsPage.adminsOnly")}>{t("settingsPage.askAnAdmin")}</EmptyState>;
@@ -724,7 +749,19 @@ function SettingsPage({ page }: { page: "account" | "members" | "signin" | "toke
           )
         }
       />
-      {page === "account" ? <AccountSettings /> : page === "members" ? <MembersSettings /> : page === "signin" ? <SignInSettings /> : <TokensSettings />}
+      {page === "account" ? (
+        <AccountSettings />
+      ) : page === "members" ? (
+        <MembersSettings />
+      ) : page === "signin" ? (
+        <SignInSettings />
+      ) : page === "tokens" ? (
+        <TokensSettings />
+      ) : page === "audit-log" ? (
+        <AuditLog />
+      ) : (
+        <BackupsSettings />
+      )}
     </>
   );
 }
@@ -783,12 +820,14 @@ function Product() {
           { id: "members", label: msg("product.members"), icon: Users },
           { id: "signin", label: msg("product.signIn"), icon: Plug },
           { id: "tokens", label: msg("product.apiTokens"), icon: ScrollText },
+          { id: "audit-log", label: msg("product.auditLog"), icon: ScrollText },
+          { id: "backups", label: msg("product.backups"), icon: DatabaseBackup },
         ]
       : []),
     { id: "account", label: msg("product.account"), icon: UserRound },
   ];
   const roleName = me.user.role.charAt(0).toUpperCase() + me.user.role.slice(1);
-  const settings = page === "account" || page === "members" || page === "signin" || page === "tokens";
+  const settings = page === "account" || page === "members" || page === "signin" || page === "tokens" || page === "audit-log" || page === "backups";
 
   return (
     <AppShell
@@ -809,7 +848,7 @@ function Product() {
       onLanguageChange={(code) => setLocale(toLocale(code))}
     >
       {settings ? (
-        <SettingsPage page={page as "account" | "members" | "signin" | "tokens"} />
+        <SettingsPage page={page as "account" | "members" | "signin" | "tokens" | "audit-log" | "backups"} />
       ) : !summary ? (
         <EmptyState title={msg("product.loading")} icon={<RefreshCw />}>
           {msg("product.reading")}

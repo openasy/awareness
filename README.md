@@ -74,6 +74,8 @@ and publish its TXT record, set your SMTP relay under Connections, add people un
 | `AWARENESS_RECHECK_HOURS` | `24` | Hours between re-reading the verified domains' TXT records, 1 to 168 |
 | `AWARENESS_DNS_SERVERS` | the system's | Resolvers to ask, such as `1.1.1.1,9.9.9.9` |
 | `OPENASY_PRODUCTS` | | The install's other OpenAsy products, for the product switcher |
+| `OPENASY_BACKUP_DIR` | `backups/` next to the database | Where the encrypted copies of the database go, one a day and one before each upgrade. Better on another disk; [how to restore one](https://github.com/openasy/auth#backups) |
+| `OPENASY_BACKUP_KEEP` | `7,4,12` | How many daily, weekly and monthly copies to keep, or `off` |
 | `AWARENESS_SECRETS_KEY_FILE` | `/run/secrets/openasy-kek` | 32-byte key-encryption key for the SMTP password, Identity token and sign-in secrets |
 | `AWARENESS_DB` | `/data/awareness.db` | SQLite file (WAL), on the `/data` volume |
 | `AWARENESS_METRICS_PORT` | | Serve `/metrics` on this port only (ADR 0026) |
